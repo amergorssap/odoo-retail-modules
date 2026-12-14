@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_branch_stock_landscape" model="report.paperformat">
+        <field name="name">A4 Landscape (Stock by Branch)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">30</field>
+        <field name="margin_bottom">20</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_spacing">25</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_branch_stock" model="ir.actions.report">
+        <field name="name">Stock by Branch</field>
+        <field name="model">stock.branch.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">stock_branch_report.report_branch_stock</field>
+        <field name="report_file">stock_branch_report.report_branch_stock</field>
+        <field name="print_report_name">'Stock by Branch'</field>
+        <field name="paperformat_id" ref="paperformat_branch_stock_landscape"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_branch_stock">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <h3>Stock by Branch</h3>
+                    <p class="text-muted">
+                        Printed on <span t-out="print_date.strftime('%Y-%m-%d %H:%M')"/>
+                        <t t-if="threshold"> | Low stock: at or below
+                            <span t-out="threshold"/></t>
+                    </p>
+
+                    <table class="table table-sm table-bordered o_main_table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Reference</th>
+                                <th t-foreach="warehouses" t-as="wh" class="text-end">
+                                    <span t-out="wh.code"/>
+                                </th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="rows" t-as="row">
+                                <td><span t-out="row['product'].name"/></td>
+                                <td><span t-out="row['product'].default_code or ''"/></td>
+                                <td t-foreach="row['quantities']" t-as="qty"
+                                    t-attf-class="text-end #{'text-danger fw-bold' if qty &lt;= threshold else ''}">
+                                    <span t-out="qty" t-options='{"widget": "float", "precision": 2}'/>
+                                </td>
+                                <td class="text-end fw-bold">
+                                    <span t-out="row['total']" t-options='{"widget": "float", "precision": 2}'/>
+                                </td>
+                            </tr>
+                            <tr t-if="not rows">
+                                <td t-att-colspan="len(warehouses) + 3" class="text-center text-muted">
+                                    No stock found for the selected filters.
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot t-if="rows">
+                            <tr class="fw-bold">
+                                <td colspan="2">Total</td>
+                                <td t-foreach="warehouse_totals" t-as="wh_total" class="text-end">
+                                    <span t-out="wh_total" t-options='{"widget": "float", "precision": 2}'/>
+                                </td>
+                                <td class="text-end">
+                                    <span t-out="grand_total" t-options='{"widget": "float", "precision": 2}'/>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <p class="small text-muted">
+                        Warehouses:
+                        <t t-foreach="warehouses" t-as="wh">
+                            <span t-out="wh.code"/> = <span t-out="wh.name"/><t t-if="not wh_last">, </t>
+                        </t>
+                    </p>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

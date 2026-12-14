@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="purchase_reorder_suggestion_view_form" model="ir.ui.view">
+        <field name="name">purchase.reorder.suggestion.form</field>
+        <field name="model">purchase.reorder.suggestion</field>
+        <field name="arch" type="xml">
+            <form string="Reorder Suggestion">
+                <header>
+                    <button name="action_compute" type="object"
+                            string="Compute Suggestions" class="btn-primary"/>
+                    <button name="action_create_rfq" type="object"
+                            string="Create RFQs"
+                            attrs="{'invisible': [('line_ids', '=', [])]}"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>Purchase Reorder Suggestion</h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="warehouse_id" options="{'no_create': True}"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="vendor_id"/>
+                            <field name="categ_ids" widget="many2many_tags"/>
+                        </group>
+                        <group>
+                            <field name="sales_days"/>
+                            <field name="coverage_days"/>
+                        </group>
+                    </group>
+                    <field name="line_ids">
+                        <tree editable="bottom" create="0">
+                            <field name="to_order" widget="boolean_toggle"/>
+                            <field name="product_id" readonly="1" force_save="1"/>
+                            <field name="sold_qty" readonly="1" force_save="1"/>
+                            <field name="avg_daily_sales" readonly="1" force_save="1"/>
+                            <field name="qty_available" readonly="1" force_save="1"/>
+                            <field name="incoming_qty" readonly="1" force_save="1"/>
+                            <field name="forecast_qty" readonly="1" force_save="1"/>
+                            <field name="min_qty" readonly="1" force_save="1"/>
+                            <field name="suggested_qty" class="fw-bold"/>
+                            <field name="uom_id" groups="uom.group_uom"/>
+                            <field name="vendor_id"/>
+                        </tree>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_purchase_reorder_suggestion" model="ir.actions.act_window">
+        <field name="name">Reorder Suggestion</field>
+        <field name="res_model">purchase.reorder.suggestion</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+    <menuitem id="menu_purchase_reorder_suggestion"
+              name="Reorder Suggestion"
+              parent="purchase.menu_procurement_management"
+              action="action_purchase_reorder_suggestion"
+              sequence="50"/>
+</odoo>

@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_purchase_reorder_suggestion_user,purchase.reorder.suggestion user,model_purchase_reorder_suggestion,purchase.group_purchase_user,1,1,1,1
+access_purchase_reorder_suggestion_line_user,purchase.reorder.suggestion.line user,model_purchase_reorder_suggestion_line,purchase.group_purchase_user,1,1,1,1
